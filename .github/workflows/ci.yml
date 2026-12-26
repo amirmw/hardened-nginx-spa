@@ -1,0 +1,19 @@
+name: Validate Nginx Blueprints
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check static security rules inside configs
+        run: |
+          grep -q "ssl_protocols TLSv1.2 TLSv1.3;" configs/spa-production.conf
+          grep -q "X-Content-Type-Options" configs/spa-production.conf
+          grep -q "limit_req_zone" configs/nextjs-reverse-proxy.conf
+          echo "Nginx hardening templates verified."
